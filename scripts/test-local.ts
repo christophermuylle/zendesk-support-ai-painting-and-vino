@@ -1563,6 +1563,40 @@ async function main() {
       };
       return classifyPrivateEvent(c);
     };
+    // Corporate spellings the space-separated "team building" keyword missed.
+    // Ported from Wine and Canvas, where #32756 (Eli Lilly, 13 guests) wrote
+    // "Work End of Year teambuilding" and got a what's-the-occasion
+    // clarifier instead of the corporate quote. keywordMatches is a literal
+    // whole-token match, so each spelling needs its own entry.
+    const corporateSpellings: Array<[string, PrivateEventCategory]> = [
+      ["Tell us about your Event: Work End of Year teambuilding", "corporate"],
+      ["Tell us about your Event: team-building afternoon for the department", "corporate"],
+      ["Tell us about your Event: scheduling a team event for our department", "corporate"],
+      ["Tell us about your Event: team building day", "corporate"],
+      ["Tell us about your Event: team bonding for the office", "corporate"],
+    ];
+    for (const [text, want] of corporateSpellings) {
+      const got = classify(text);
+      if (got !== want) {
+        throw new Error(
+          `ASSERTION FAILED: "${text}" classified as "${got}", expected "${want}". Each spelling of team ` +
+            `building needs its own CORPORATE_KEYWORDS entry or a corporate booking gets asked what the ` +
+            `occasion is (WC #32756).`
+        );
+      }
+    }
+    // A youth sports team is not a corporate booking.
+    {
+      const text = "Tell us about your Event: party for my daughter's volleyball team, ages 12-14";
+      const got = classify(text);
+      if (got === "corporate") {
+        throw new Error(
+          `ASSERTION FAILED: "${text}" classified as corporate. A youth sports team must not be priced as a ` +
+            `corporate booking - "team event" was added only after checking that none of its 26 live matches ` +
+            `were sports-related.`
+        );
+      }
+    }
     const misfires: Array<[string, string]> = [
       ["I'm asking because we have 12 people", "cause/because"],
       ["My husband will accompany me", "company/accompany"],
