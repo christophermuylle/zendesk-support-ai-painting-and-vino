@@ -54,13 +54,13 @@ function renderEmail2Corporate(firstName: string): string {
   const name = escapeHtml(firstName);
   return wrapHtml([
     `Hi ${name},`,
-    "I sent you a text or called if it was a landline/office phone about your party quote. Did you get it? I wanted to follow up on my previous message and see if you might be interested in planning an unforgettable experience with us! Whether it’s for your clients, your team, or your community, we specialize in creating unique events that bring people together in fun, meaningful ways.",
+    "I wanted to follow up on my previous message and see if you might be interested in planning an unforgettable experience with us! Whether it’s for your clients, your team, or your community, we specialize in creating unique events that bring people together in fun, meaningful ways.",
     "We’ve had the pleasure of working with amazing organizations like Facebook, Google, Qualcomm, US Navy, USC, Scripps La Jolla - and many more—helping them elevate everything from team outings to client appreciation events.",
     "Here’s what a few of our happy clients have said:",
     '“We had so much fun. The instructor was great and easy to follow along with. We will be attending another event because we had so much fun.”<br>— Amanda D.',
     '“I had an amazing experience with my co-workers at our private Paint &amp; Sip event. I am not a painter at all, but Nataly was amazing at helping us all become Picasso\'s. I loved every minute of it. Looking forward to booking another session with my family.”<br>— Jodi Chastain',
     "If you are hesitant due to budget restrictions let us know what you are thinking. We do have shorter projects on smaller canvases and will do our best to work with any budget.",
-    "We’d love the chance to bring the same energy and creativity to your next event. Do you have 15 minutes this week or next to chat about options?",
+    "We’d love the chance to bring the same energy and creativity to your next event. Happy to schedule a call to discuss, just reply with a good time to chat.",
     `<a href="${EVENT_PHOTO_LINK}">CLICK HERE TO SEE ANOTHER FUN PIC FROM AN EVENT</a>`,
     "Looking forward to hearing from you!",
     "Warm regards,<br>Jessica Muylle<br>Private Event Coordinator<br>Painting & Vino",
@@ -71,13 +71,13 @@ function renderEmail2Standard(firstName: string): string {
   const name = escapeHtml(firstName);
   return wrapHtml([
     `Hi ${name},`,
-    "I sent you a text about your party quote. Did you get it? Just wanted to follow up to lock in plans for your celebration — whether it’s a birthday, bachelorette party, girls’ night, or something else fun you’ve got coming up - let us help make it extra memorable!",
+    "Just wanted to follow up to lock in plans for your celebration — whether it’s a birthday, bachelorette party, girls’ night, or something else fun you’ve got coming up - let us help make it extra memorable!",
     "Painting and Vino specializes in fun, creative experiences that bring people together. Whether you're toasting a bride-to-be or just getting the gang together for a night out, we make it easy to relax, sip, and get artsy with your favorite people.",
     "Here’s what a few of our guests had to say:",
     '“We had so much fun. The instructor was great and easy to follow along with. We will be attending another event because we had so much fun.”<br>— Amanda D.',
     '“Erin is the absolute best! I have used her for soccer team bonding, volleyball team bonding and birthday parties. She is so good with the kids. Also, she is very good at communication and so pleasant to work with. I would highly recommend her.”<br>— Stacie Wilson',
     "Let us know if you are working with a specific budget — we offer smaller canvas options and shorter sessions, and are happy to work with you so we can create something that fits your needs.",
-    "When would be a good time to set up a quick 15-minute chat this week so we can lock in your special occasion?",
+    "Happy to schedule a call to discuss, just reply with a good time to chat.",
     `<a href="${EVENT_PHOTO_LINK}">HERE IS ANOTHER FUN PARTY PIC LINK</a>`,
     "Warm regards,<br>Jessica Muylle<br>Private Event Coordinator<br>Painting & Vino",
   ]);
