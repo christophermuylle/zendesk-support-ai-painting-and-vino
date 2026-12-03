@@ -137,7 +137,8 @@ policy, so don't promise it will work everywhere.
 
 <!-- The old paint-and-sip-faq page said a 15-person minimum; the team's
      actual macros (used daily to quote real customers) say 8 people
-     minimum for most cities, 10 for Tucson/Sacramento. Confirmed by
+     minimum for most cities, 10 for Sacramento (Tucson was also 10
+     until 2026-12-03, when Christopher moved it to 8). Confirmed by
      Christopher (2026-09-18): the 15-person figure was outdated FAQ
      copy, not the other way around - this file's macro-based minimums
      are correct. San Francisco moved from a 10-person to the standard
@@ -322,8 +323,8 @@ Fill the placeholders like this:
   Standard template) rather than the ones pasted with the original
   Painting & Kiddos macro, which he says are outdated - he'll update his
   own macros to match.
-- `[MIN]`: same fill logic as Step 2a below (10 for Tucson and
-  Sacramento; 8 everywhere else).
+- `[MIN]`: same fill logic as Step 2a below (10 for Sacramento; 8
+  everywhere else).
 - `[BELOW_MIN_LINE]`: same placeholder and fill logic as Step 2a below -
   don't redefine it here.
 - `[KIDS_RATE]` / `[KIDS_PET_RATE]`: the Kids' events rate for the
@@ -346,7 +347,8 @@ inquiry mentions a company name, "team building", "corporate", "work
 event", "office", "coworkers", or similar - confirmed against ticket
 #81048 (Tucson, corporate team-building for Bandera Healthcare's MDS
 nurses, 17 guests, 11/19/2026 - Bonnie's actual reply quoted $50/person,
-the corporate 8-29-guest tier, with Tucson's 10-guest minimum, and
+the corporate 8-29-guest tier, with Tucson's then 10-guest minimum
+(Tucson is 8 as of 2026-12-03), and
 pointed to Tucson's restaurant + pricing/project list links). Everything
 else (birthdays, bachelorette/bridal, anniversaries, family/friend
 celebrations, unspecified personal events, **and apartment/condo/HOA
@@ -409,8 +411,8 @@ Fill the placeholders like this:
   the wrong table instead of its real Corporate rate). Never use a
   Corporate/Business figure here (50/45/40, 44/40/35, or 55/50/45) - this
   template is standard-only.
-- `[MIN]`: that location's minimum group size (10 for Tucson and
-  Sacramento; 8 everywhere else, including San Francisco, per that
+- `[MIN]`: that location's minimum group size (10 for Sacramento; 8
+  everywhere else, including Tucson and San Francisco, per that
   location's Private events section).
 - `[BELOW_MIN_LINE]`: "If your group is smaller than that, we can still
   host your event — we'd just need payment to cover the [MIN]-guest
@@ -522,8 +524,9 @@ private-party quotes use $75 - see the Painting & Kiddos template in
 Step 0b above).
 
 **Minimum group size:** 8 people for most cities; **10 people** for
-Tucson and Sacramento. San Francisco moved to the standard 8-person
-minimum on 2026-09-15 (per Jessica). A group under the minimum isn't
+Sacramento. Tucson moved to the standard 8-person minimum on 2026-12-03
+(per Christopher); San Francisco did the same on 2026-09-15 (per
+Jessica). A group under the minimum isn't
 turned away - we can still host the event, but payment needs to cover
 the minimum headcount (per Christopher, 2026-09-18; see `[BELOW_MIN_LINE]`
 in Step 2a above for the exact customer-facing wording).

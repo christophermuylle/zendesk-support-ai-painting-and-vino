@@ -12,8 +12,7 @@ locations - see shared.md's Private events section for the full pricing table
 and reply structure.
 
 Minimum group size: 8 guests. ASSUMED, not confirmed - it is the default, and
-only Tucson and Sacramento run a 10-guest minimum. Worth confirming with
-Christopher.
+only Sacramento runs a 10-guest minimum. Worth confirming with Christopher.
 
 Per-person rates are shared.md's default table - Standard 45/40/35,
 Corporate 50/45/40. shared.md names Kansas City and San Francisco Bay as the

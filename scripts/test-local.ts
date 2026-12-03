@@ -1750,7 +1750,7 @@ async function main() {
       "orange-county":     { std: [45, 40, 35], corp: [50, 45, 40], min: 8 },
       "riverside-county":  { std: [45, 40, 35], corp: [50, 45, 40], min: 8 },
       "san-diego":         { std: [45, 40, 35], corp: [50, 45, 40], min: 8 },
-      tucson:              { std: [45, 40, 35], corp: [50, 45, 40], min: 10 },
+      tucson:              { std: [45, 40, 35], corp: [50, 45, 40], min: 8 },
       sacramento:          { std: [45, 40, 35], corp: [50, 45, 40], min: 10 },
       "kansas-city":       { std: [39, 35, 30], corp: [44, 40, 35], min: 8 },
       // Launched 2026-10-02. shared.md already had Phoenix on the default

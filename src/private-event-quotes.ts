@@ -462,14 +462,15 @@ const KIDS_DEFAULT_PRICE = 35;
 const KIDS_KANSAS_CITY_PRICE = 29;
 const KIDS_SAN_FRANCISCO_BAY_PRICE = 40;
 
-// Minimum group size: 8 default, 10 for Tucson/Sacramento/San Francisco Bay
-// (each confirmed in that location's own file). Fundraisers have their own
+// Minimum group size: 8 default, 10 for Sacramento (confirmed in that
+// location's own file). Tucson sat at 10 until 2026-12-03, when Christopher
+// moved it to the standard 8. Fundraisers have their own
 // company-wide 12-person minimum (shared.md's "Other formats" note) that
 // overrides the location's usual minimum - see FUNDRAISER_MINIMUM below.
 const DEFAULT_MINIMUM_GROUP_SIZE = 8;
 // San Francisco was in here until 2026-10-01; shared.md has had it at the
 // standard 8 since 2026-09-15 (per Jessica).
-const HIGHER_MINIMUM_LOCATIONS: ReadonlySet<PrivateEventLocationKey> = new Set(["tucson", "sacramento"]);
+const HIGHER_MINIMUM_LOCATIONS: ReadonlySet<PrivateEventLocationKey> = new Set(["sacramento"]);
 const HIGHER_MINIMUM_GROUP_SIZE = 10;
 const FUNDRAISER_MINIMUM_GROUP_SIZE = 12;
 
@@ -511,7 +512,7 @@ const LOS_ANGELES_VENUE_LIST = "https://drive.google.com/file/d/1doScHbxiC546AQs
 const RIVERSIDE_COUNTY_VENUE_LIST = "https://drive.google.com/file/d/1VzVqrKgYp0RuGr-hEm3fsFRCt4JNK0Zr/view?usp=sharing";
 const SACRAMENTO_VENUE_LIST = "https://drive.google.com/file/d/150NGoWBPzLopJ89S0SQKpOWkFEisYixb/view?usp=sharing";
 const SAN_FRANCISCO_BAY_VENUE_LIST = "https://drive.google.com/file/d/1hw8ah1CYraxxCEsVWSLwuuGoUb5pyKIU/view?usp=sharing";
-const TUCSON_RESTAURANT_LIST = "https://drive.google.com/file/d/1YDn5lf_T0NpqyzToFZU5em7SOKjqa1mF/view?usp=sharing";
+const TUCSON_RESTAURANT_LIST = "https://drive.google.com/file/d/1UbcmCKAs2DqU8ds5ALcH0CE_RIJNxe-q/view?usp=sharing";
 const TUCSON_PRICING_PROJECT_LIST = "https://drive.google.com/file/d/1bNQ26jfKvNsl8kQuSJWrg0jv6qTp6iJr/view?usp=sharing";
 
 export const PRIVATE_EVENT_LOCATIONS: Record<PrivateEventLocationKey, PrivateEventLocationInfo> = {
@@ -527,7 +528,7 @@ export const PRIVATE_EVENT_LOCATIONS: Record<PrivateEventLocationKey, PrivateEve
       fundraiserRetail: DEFAULT_FUNDRAISER_RETAIL,
       kidsPricePerPerson: KIDS_DEFAULT_PRICE,
     },
-    minimumGroupSize: HIGHER_MINIMUM_GROUP_SIZE,
+    minimumGroupSize: DEFAULT_MINIMUM_GROUP_SIZE,
   },
   "los-angeles": {
     displayName: "Los Angeles, CA",
@@ -620,8 +621,7 @@ export const PRIVATE_EVENT_LOCATIONS: Record<PrivateEventLocationKey, PrivateEve
       fundraiserRetail: DEFAULT_FUNDRAISER_RETAIL,
       kidsPricePerPerson: KIDS_DEFAULT_PRICE,
     },
-    // 8, confirmed by Christopher 2026-10-02. Only Tucson and Sacramento are
-    // at 10.
+    // 8, confirmed by Christopher 2026-10-02. Only Sacramento is at 10.
     minimumGroupSize: DEFAULT_MINIMUM_GROUP_SIZE,
   },
   chattanooga: {
@@ -641,7 +641,7 @@ export const PRIVATE_EVENT_LOCATIONS: Record<PrivateEventLocationKey, PrivateEve
     },
     // 8 - the default, ASSUMED rather than confirmed. Christopher gave 8
     // explicitly for Phoenix on 2026-10-02 but did not state one for
-    // Chattanooga; only Tucson and Sacramento are at 10. One line to change if
+    // Chattanooga; only Sacramento is at 10. One line to change if
     // Tennessee runs a different minimum.
     minimumGroupSize: DEFAULT_MINIMUM_GROUP_SIZE,
   },
@@ -670,7 +670,7 @@ export function minimumGroupSizeFor(
 ): number {
   const base = category === "fundraiser" ? FUNDRAISER_MINIMUM_GROUP_SIZE : loc.minimumGroupSize;
   // Math.max, not a replacement: the Lead Bros floor must never LOWER a
-  // minimum. Tucson and Sacramento already sit at 10, and fundraisers stay on
+  // minimum. Sacramento already sits at 10, and fundraisers stay on
   // the company-wide 12 everywhere.
   return leadBros ? Math.max(base, LEAD_BROS_MINIMUM_GROUP_SIZE) : base;
 }
@@ -741,8 +741,8 @@ const SIGN_OFF = ["Cheers,", "", "Jessica Muylle", "Private Event Coordinator, P
 
 /** The first pricing tier is written as "8-29" in the tier tables, but the
  * quote must not advertise a band that starts below the minimum we are
- * actually quoting - Tucson and Sacramento have always been 10-guest markets,
- * and Lead Bros inquiries are 10 everywhere. Rewrites the lower bound of the
+ * actually quoting - Sacramento is a 10-guest market, and Lead Bros
+ * inquiries are 10 everywhere. Rewrites the lower bound of the
  * first band to the effective minimum and leaves every later band alone
  * ("30-49", "50+" are unaffected). A band whose lower bound already matches,
  * or that has no leading number, is returned untouched. */
