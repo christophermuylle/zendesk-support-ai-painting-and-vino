@@ -792,6 +792,48 @@ export function renderBelowMinimumReply(
   return { plainBody, htmlBody: toHtml(plainBody, links) };
 }
 
+/** The travel-fee sentence every quote carries unless the inquiry names a town with a certain fee. */
+const TRAVEL_FEE_LINE_GENERIC =
+  `Please note: a travel fee may apply outside the greater city limits — we'll confirm before your date is locked in.`;
+
+/**
+ * Towns we cover from a market but that sit far enough outside it that a
+ * travel fee is CERTAIN rather than possible, so the quote says "will be
+ * required" instead of "may apply". Matched against the ticket text with the
+ * same whole-token matcher the location resolver uses, so "walnut creek"
+ * cannot fire on "walnut".
+ */
+const CERTAIN_TRAVEL_FEE_AREAS: ReadonlyArray<{
+  keywords: readonly string[];
+  locationKey: PrivateEventLocationKey;
+  line: string;
+}> = [
+  {
+    // Christopher, 2026-12-07 (ticket #83245): "For now let's give it to
+    // Sacramento just highlight a travel fee will be needed." Walnut Creek is
+    // Contra Costa County, roughly 60 miles from Sacramento, so it is covered
+    // by artist territory rather than proximity - see the note on Sacramento's
+    // match_keywords in config/locations.yaml.
+    keywords: ["walnut creek"],
+    locationKey: "sacramento",
+    line:
+      `Please note: Walnut Creek is outside our Sacramento artist's local area, so a travel fee will be required for your event — we'll confirm the exact amount before your date is locked in.`,
+  },
+];
+
+/**
+ * The travel-fee sentence for this quote: the area-specific "will be
+ * required" line when the inquiry names such a town, otherwise the generic
+ * "may apply" line.
+ */
+export function travelFeeLineFor(locationKey: PrivateEventLocationKey, ctx: TicketContext): string {
+  const text = getTicketMatchText(ctx);
+  const hit = CERTAIN_TRAVEL_FEE_AREAS.find(
+    (area) => area.locationKey === locationKey && area.keywords.some((k) => keywordMatches(text, k))
+  );
+  return hit ? hit.line : TRAVEL_FEE_LINE_GENERIC;
+}
+
 export function renderPrivateEventQuote(
   ctx: TicketContext,
   category: PrivateEventCategory,
@@ -800,17 +842,18 @@ export function renderPrivateEventQuote(
   const loc = getLocationInfo(locationKey);
   const firstName = getFirstName(ctx);
   const leadBros = isLeadBrosInquiry(ctx);
+  const travelLine = travelFeeLineFor(locationKey, ctx);
 
   switch (category) {
     case "corporate":
-      return renderCorporateOrStandard(loc, locationKey, firstName, "corporate", leadBros);
+      return renderCorporateOrStandard(loc, locationKey, firstName, "corporate", travelLine, leadBros);
     case "fundraiser":
-      return renderFundraiser(loc, locationKey, firstName, leadBros);
+      return renderFundraiser(loc, locationKey, firstName, travelLine, leadBros);
     case "kiddos":
-      return renderKids(loc, locationKey, firstName, leadBros);
+      return renderKids(loc, locationKey, firstName, travelLine, leadBros);
     case "standard":
     default:
-      return renderCorporateOrStandard(loc, locationKey, firstName, "standard", leadBros);
+      return renderCorporateOrStandard(loc, locationKey, firstName, "standard", travelLine, leadBros);
   }
 }
 
@@ -824,6 +867,7 @@ function renderCorporateOrStandard(
   locationKey: PrivateEventLocationKey,
   firstName: string,
   category: "corporate" | "standard",
+  travelLine: string,
   leadBros = false
 ): RenderedQuote {
   const tiers = category === "corporate" ? loc.pricing.corporateTiers : loc.pricing.standardTiers;
@@ -845,7 +889,7 @@ function renderCorporateOrStandard(
     `Pricing for ${loc.displayName} (per person, 3-hour event, standard 16x20 canvas):`,
     `Minimum group size: ${minimum} guests`,
     `${tiers.map((t, i) => `$${t.pricePerPerson}/person (${tierRangeForDisplay(t.range, i, minimum)} guests)`).join(", ")}`,
-    `Please note: a travel fee may apply outside the greater city limits — we'll confirm before your date is locked in.`,
+    travelLine,
     ``,
     `A deposit locks in your date — it covers 2 seats or 20% of your expected headcount, whichever is higher. It's non-refundable but transferable to a future date for up to one year. The remaining balance is due the day before your event. Up to 3 no-shows can still be refunded or credited off the final invoice, as long as your group stays at or above the ${minimum}-guest minimum.`,
     ``,
@@ -860,7 +904,7 @@ function renderCorporateOrStandard(
   return { category, locationKey, plainBody, htmlBody };
 }
 
-function renderFundraiser(loc: PrivateEventLocationInfo, locationKey: PrivateEventLocationKey, firstName: string, leadBros = false): RenderedQuote {
+function renderFundraiser(loc: PrivateEventLocationInfo, locationKey: PrivateEventLocationKey, firstName: string, travelLine: string, leadBros = false): RenderedQuote {
   const retail = loc.pricing.fundraiserRetail;
   const keep = retail - FUNDRAISER_DISCOUNT;
   const minimum = minimumGroupSizeFor(loc, "fundraiser", leadBros);
@@ -878,7 +922,7 @@ function renderFundraiser(loc: PrivateEventLocationInfo, locationKey: PrivateEve
     `The group minimum to host a fundraising event is ${minimum} guests.`,
     `Standard rate: $${retail} per person — we keep $${keep}, and $${FUNDRAISER_DISCOUNT} per ticket goes to your cause by default (you're welcome to raise the ticket price above $${retail} to raise more).`,
     `If you're selling tickets to attendees, we'll need a donation receipt with your organization's EIN.`,
-    `Please note: a travel fee may apply outside the greater city limits — we'll confirm before your date is locked in.`,
+    travelLine,
     ``,
     `A deposit locks in your date — it covers 2 seats or 20% of your expected headcount, whichever is higher. It's non-refundable but transferable to a future date for up to one year. The remaining balance is due the day before your event.`,
     ``,
@@ -893,7 +937,7 @@ function renderFundraiser(loc: PrivateEventLocationInfo, locationKey: PrivateEve
   return { category: "fundraiser", locationKey, plainBody, htmlBody };
 }
 
-function renderKids(loc: PrivateEventLocationInfo, locationKey: PrivateEventLocationKey, firstName: string, leadBros = false): RenderedQuote {
+function renderKids(loc: PrivateEventLocationInfo, locationKey: PrivateEventLocationKey, firstName: string, travelLine: string, leadBros = false): RenderedQuote {
   const price = loc.pricing.kidsPricePerPerson;
   // shared.md doesn't state a separate minimum for Kids' events - using
   // this location's general private-event minimum as a reasonable
@@ -910,7 +954,7 @@ function renderKids(loc: PrivateEventLocationInfo, locationKey: PrivateEventLoca
     ...venueOfferLines(loc),
     ``,
     `Pricing for ${loc.displayName}: $${price} per person, minimum group size ${minimum} guests.`,
-    `Please note: a travel fee may apply outside the greater city limits — we'll confirm before your date is locked in.`,
+    travelLine,
     ``,
     `A deposit locks in your date — it covers 2 seats or 20% of your expected headcount, whichever is higher. It's non-refundable but transferable to a future date for up to one year. The remaining balance is due the day before your event.`,
     ``,
