@@ -119,10 +119,19 @@ locations:
       "orange ca"
     ]
 
+  # "walnut creek" added 2026-12-07 after ticket #83245, which matched
+  # nothing and had to be quoted by hand. Christopher: "Walnut Creek ...
+  # is the Sacramento Area." Geographically it is Contra Costa County /
+  # East Bay, so this is a TERRITORY call, not a map lookup - it is here
+  # because that is the artist who covers it, and it means Walnut Creek
+  # gets Sacramento's rates and its 10-guest minimum rather than San
+  # Francisco Bay's. "walnut creek" cannot collide with Los Angeles's
+  # "walnut, ca"/"walnut ca": the matcher is literal, so neither is a
+  # substring of the other.
   - slug: sacramento
     display_name: "Sacramento, CA"
     file: sacramento.md
-    match_keywords: ["sacramento", "rocklin", "roseville", "lincoln, ca", "woodland, ca"]
+    match_keywords: ["sacramento", "rocklin", "roseville", "lincoln, ca", "woodland, ca", "walnut creek"]
 
   # North County San Diego added 2026-09-24 after ticket #81313 (Palomar
   # College, dropdown choice "Vista, CA", campus in San Marcos) came in
