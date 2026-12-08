@@ -512,7 +512,7 @@ const LOS_ANGELES_VENUE_LIST = "https://drive.google.com/file/d/1doScHbxiC546AQs
 const RIVERSIDE_COUNTY_VENUE_LIST = "https://drive.google.com/file/d/1VzVqrKgYp0RuGr-hEm3fsFRCt4JNK0Zr/view?usp=sharing";
 const SACRAMENTO_VENUE_LIST = "https://drive.google.com/file/d/150NGoWBPzLopJ89S0SQKpOWkFEisYixb/view?usp=sharing";
 const SAN_FRANCISCO_BAY_VENUE_LIST = "https://drive.google.com/file/d/1hw8ah1CYraxxCEsVWSLwuuGoUb5pyKIU/view?usp=sharing";
-const TUCSON_RESTAURANT_LIST = "https://drive.google.com/file/d/1UbcmCKAs2DqU8ds5ALcH0CE_RIJNxe-q/view?usp=sharing";
+const TUCSON_RESTAURANT_LIST = "https://drive.google.com/file/d/1zGFN3J3-xl9roNdF1sWwnSfnHWYpfJYG/view?usp=sharing";
 const TUCSON_PRICING_PROJECT_LIST = "https://drive.google.com/file/d/1bNQ26jfKvNsl8kQuSJWrg0jv6qTp6iJr/view?usp=sharing";
 
 export const PRIVATE_EVENT_LOCATIONS: Record<PrivateEventLocationKey, PrivateEventLocationInfo> = {

@@ -25,7 +25,7 @@ lowered from 10 on 2026-12-03 per Christopher. See shared.md's Private
 events section for full pricing tiers and reply structure).
 
 Venue lists (send when the customer needs a venue):
-- Restaurant list: https://drive.google.com/file/d/1UbcmCKAs2DqU8ds5ALcH0CE_RIJNxe-q/view?usp=sharing
+- Restaurant list: https://drive.google.com/file/d/1zGFN3J3-xl9roNdF1sWwnSfnHWYpfJYG/view?usp=sharing
 - Pricing/project list: https://drive.google.com/file/d/1bNQ26jfKvNsl8kQuSJWrg0jv6qTp6iJr/view?usp=sharing
 
 ## What's included
