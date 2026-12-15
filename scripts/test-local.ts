@@ -1715,6 +1715,7 @@ async function main() {
       ["Tell us about your Event: our company event", "corporate"],
       ["Tell us about your Event: a night out with coworkers", "corporate"],
       ["Tell us about your Event: Small team building acitivity for the holiday season.", "corporate"],
+      ["Tell us about your Event: Company Holiday Party", "corporate"], // #31241 on Wine and Canvas - kept here too so both brands stay in sync
       ["Tell us about your Event: my kid's birthday", "kiddos"],
       ["Tell us about your Event: Family birthday party. Attendee ages 9, 16, 21, 25, 52, 54, 69", "standard"],
       // Age RANGES and plurals - how people describe a GROUP of children

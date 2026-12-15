@@ -64,7 +64,9 @@ import { extractFormContactName, firstNameFromFullName, getTicketMatchText, keyw
 // Matches shared.md's own wording for what reads as a company/work event:
 // "mentions a company name, 'team', 'corporate', 'work', 'coworkers', etc."
 const CORPORATE_KEYWORDS = [
-  "corporate",
+  "staff",
+  "office",
+  "employees",
   "company",
   "team building",
   // Added 2026-11-25. keywordMatches is a literal whole-token match, so
@@ -90,13 +92,19 @@ const CORPORATE_KEYWORDS = [
   "team bonding",
   "coworkers",
   "co-workers",
-  "staff",
-  "office",
-  "employees",
   "work event",
   "work party",
+  "corporate",
   "employee",
   "coworker",
+  // "company" (bare word) added 2026-12-15, same change on both brands -
+  // Christopher, on WC #31241 ("Company Holiday Party" quoted at the
+  // standard rate instead of corporate): "Keywords should be the same for
+  // both brands. Company holiday party is definitely corporate." Painting
+  // and Vino already had bare "company" since 2026-09-22; Wine and Canvas
+  // only had the narrower phrase "company event", which "Company Holiday
+  // Party" doesn't contain. Folding "company event" into bare "company"
+  // (strictly broader, so nothing is lost) rather than keeping both.
 ];
 
 // The inflected forms at the end were supplied accidentally by substring
@@ -184,25 +192,28 @@ const KIDS_KEYWORDS = [
   "childrens party",
   "kids birthday",
   "kid's birthday",
+  "kids' birthday",
   "children's birthday",
   "childrens birthday",
-  "my son",
-  "my daughter",
-  "for my kids",
-  "for the kids",
-  "children",
   "child's birthday",
   "childs birthday",
   "son's birthday",
   "sons birthday",
   "daughter's birthday",
   "daughters birthday",
+  "my son",
+  "my daughter",
+  "children",
   "sweet 16",
   "sweet sixteen",
+  "cookies and canvas",
+  "cookies & canvas",
   "girls and boys",
   "boys and girls",
   "kids event",
   "kids' event",
+  "for the kids",
+  "for my kids",
 ];
 
 // Catches "turning 8", "8th birthday", "8 year old" for ages 4-12, the
