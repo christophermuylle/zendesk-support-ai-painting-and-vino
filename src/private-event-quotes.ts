@@ -803,6 +803,39 @@ export function renderBelowMinimumReply(
   return { plainBody, htmlBody: toHtml(plainBody, links) };
 }
 
+/**
+ * Sent when a location is on the PRIVATE_EVENT_ON_HOLD_LOCATIONS list: we
+ * cannot staff private events there at the moment, so the customer gets a
+ * straight answer rather than a quote we could not honour.
+ *
+ * Deliberately does NOT offer public classes the way the below-minimum reply
+ * does: if there is no artist, there may be no public schedule either, and
+ * pointing someone at a calendar we have not checked is worse than saying
+ * nothing. It does invite a reply so their event can be noted - see the
+ * comment on the pipeline branch about who owes that follow-up.
+ */
+export function renderLocationOnHoldReply(
+  firstName: string,
+  locationDisplayName: string | null
+): { plainBody: string; htmlBody: string } {
+  const where = locationDisplayName ? `in ${locationDisplayName}` : "in your area";
+  const lines: Array<string | null> = [
+    `Hi ${firstName},`,
+    ``,
+    `Thank you so much for reaching out about a private Painting and Vino event!`,
+    ``,
+    `I want to be straight with you rather than leave you waiting on a quote: private events ${where} are on hold at the moment while we bring a new artist on board, so we are not able to take a booking for your date right now.`,
+    ``,
+    `We are actively looking, and I am sorry for the disappointing timing - yours sounds like a lovely event to be part of.`,
+    ``,
+    `If you would like, just reply here and we will make a note of your event so we can reach out as soon as we are booking in the area again.`,
+    ``,
+    ...SIGN_OFF,
+  ];
+  const plainBody = joinLines(lines);
+  return { plainBody, htmlBody: toHtml(plainBody, []) };
+}
+
 /** The travel-fee sentence every quote carries unless the inquiry names a town with a certain fee. */
 const TRAVEL_FEE_LINE_GENERIC =
   `Please note: a travel fee may apply outside the greater city limits — we'll confirm before your date is locked in.`;

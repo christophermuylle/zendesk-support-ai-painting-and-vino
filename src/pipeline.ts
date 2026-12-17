@@ -22,6 +22,8 @@ import {
   PRIVATE_EVENT_FIELD_VALUE,
   PRIVATE_EVENT_LOCATION_TAG_PREFIX,
   PRIVATE_EVENT_SELF_MANAGED_LOCATIONS,
+  PRIVATE_EVENT_ON_HOLD_LOCATIONS,
+  PRIVATE_EVENT_ON_HOLD_TAG,
   PRIVATE_EVENT_INTERNAL_SENDER_PREFIX,
   PRIVATE_EVENT_INTERNAL_SENDER_DOMAINS,
   PRIVATE_EVENT_INTERNAL_SENDER_ADDRESSES,
@@ -47,6 +49,7 @@ import {
 } from "./util.js";
 import { classifyPrivateEvent, renderPrivateEventQuote, resolvePrivateEventLocationKey,
   renderBelowMinimumReply,
+  renderLocationOnHoldReply,
   minimumGroupSizeFor,
   isLeadBrosInquiry,
   getLocationInfo,
@@ -84,6 +87,7 @@ export interface PipelineResult {
     | "private_event_needs_location"
     | "private_event_clarification_sent"
   | "private_event_below_minimum"
+  | "private_event_location_on_hold"
     | "private_event_held_not_form"
     | "private_event_self_managed_location"
     | "no_op";
@@ -740,6 +744,45 @@ export async function processTicket(deps: PipelineDeps, ticketId: number): Promi
         ruleDecision,
         matchedLocation: location?.displayName ?? null,
         finalAction: "private_event_held_not_form",
+        mode: deps.mode,
+      };
+    }
+
+    // Locations we cannot staff right now (config.ts's
+    // PRIVATE_EVENT_ON_HOLD_LOCATIONS; San Francisco Bay as of 2026-12-17).
+    // The customer gets a straight answer instead of a quote.
+    //
+    // Placed AFTER the form-submission gate, because this branch replies to
+    // the customer in public and must never fire on free-form email that
+    // merely mentions the area - and BEFORE the clarifier below, for the
+    // same reason the self-managed branch is: asking someone what their
+    // occasion is and THEN telling them we cannot host it would be worse
+    // than either answer on its own.
+    //
+    // No PRIVATE_EVENT_QUOTE_SENT_TAG, so the 24h/72h/120h "dates go fast"
+    // sequence never starts on an event we are not quoting. Status pending
+    // because the reply invites one - and note that the reply promises
+    // someone will reach out when the area reopens, which is a promise a
+    // HUMAN has to keep: the PRIVATE_EVENT_ON_HOLD_TAG is what makes those
+    // tickets findable when it does.
+    if (locationKey && PRIVATE_EVENT_ON_HOLD_LOCATIONS.includes(locationKey)) {
+      const onHold = renderLocationOnHoldReply(getFirstName(ctx), location?.displayName ?? null);
+      await deps.zendesk.postComment(ticketId, onHold.plainBody, {
+        isPublic: true,
+        status: "pending",
+        htmlBody: onHold.htmlBody,
+        addTags: [
+          ...(ruleDecision.addTags ?? []),
+          PRIVATE_EVENT_ON_HOLD_TAG,
+          `${PRIVATE_EVENT_LOCATION_TAG_PREFIX}${locationKey}`,
+        ],
+        fields: [{ id: ORDER_CONFIRMATION_FIELD_ID, value: PRIVATE_EVENT_FIELD_VALUE }],
+      });
+      return {
+        ticketId,
+        ruleDecision,
+        matchedLocation: location?.displayName ?? null,
+        finalAction: "private_event_location_on_hold",
         mode: deps.mode,
       };
     }

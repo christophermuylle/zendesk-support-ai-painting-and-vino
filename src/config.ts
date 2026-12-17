@@ -221,6 +221,34 @@ export const PRIVATE_EVENT_SELF_MANAGED_LOCATIONS = (
   .map((l) => l.trim().toLowerCase())
   .filter(Boolean);
 
+// Locations we cannot staff right now. The customer gets a straight answer -
+// private events there are paused, we are actively looking for an artist -
+// instead of a quote we could not honour or silence.
+//
+// Christopher, 2026-12-17: "San Francisco is currently on hold for any
+// private events until we find a new artist... We won't be able to service
+// them for now. Tell them we are actively looking."
+//
+// Default below, so it takes effect on deploy. It is also env-overridable,
+// which is how to LIFT the hold the day an artist signs without waiting for
+// a deploy: set PRIVATE_EVENT_ON_HOLD_LOCATIONS on Railway (to another key,
+// or to "none" for no locations at all). Removing the key from the default
+// list below is the permanent version of the same thing.
+//
+// Scoped to PRIVATE EVENTS only, exactly like the self-managed list above:
+// Bay Area FAQs, orders and receipts are handled as before.
+const ON_HOLD_DEFAULT = ["san-francisco-bay"];
+export const PRIVATE_EVENT_ON_HOLD_LOCATIONS = (
+  process.env.PRIVATE_EVENT_ON_HOLD_LOCATIONS
+    ? process.env.PRIVATE_EVENT_ON_HOLD_LOCATIONS.split(",")
+    : ON_HOLD_DEFAULT
+)
+  .map((l) => l.trim().toLowerCase())
+  .filter((l) => l && l !== "none");
+
+/** Sent a "this location is on hold" reply instead of a quote. */
+export const PRIVATE_EVENT_ON_HOLD_TAG = "private_event_location_on_hold";
+
 /**
  * "A human is working this ticket - automation, hands off."
  *

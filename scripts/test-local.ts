@@ -47,7 +47,13 @@ const ticketUpdates: Array<{
 }> = [];
 /** Every postComment call, so a test can assert that a mechanical rule
  * posted NOTHING - the thing that actually reaches a customer. */
-const postedComments: Array<{ ticketId: number; isPublic: boolean }> = [];
+const postedComments: Array<{
+  ticketId: number;
+  isPublic: boolean;
+  body: string;
+  status?: string;
+  addTags?: string[];
+}> = [];
 
 class MockZendeskClient implements IZendeskClient {
   constructor(private ctx: TicketContext) {}
@@ -67,7 +73,7 @@ class MockZendeskClient implements IZendeskClient {
   ): Promise<void> {
     const nl = String.fromCharCode(10);
     const shown = opts.htmlBody ? `[htmlBody] ${opts.htmlBody}` : body;
-    postedComments.push({ ticketId, isPublic: opts.isPublic });
+    postedComments.push({ ticketId, isPublic: opts.isPublic, body, status: opts.status, addTags: opts.addTags });
     console.log(nl + `  -> would post comment (public=${opts.isPublic}, status=${opts.status ?? "unchanged"}, tags=${opts.addTags?.join(",") ?? "-"}, fields=${JSON.stringify(opts.fields ?? [])}):`);
     console.log(`     "${shown.split(nl).join(nl + "     ")}"`);
   }
@@ -1734,6 +1740,65 @@ async function main() {
       if (got !== want) throw new Error(`ASSERTION FAILED: "${text}" classified as "${got}", expected "${want}". Whole-token matching needs each inflected form spelled out in the keyword lists.`);
     }
     console.log(`\nRegression check passed: ${misfires.length} substring misfires blocked, ${stillWorks.length} real wordings still classify.`);
+  }
+
+  // --- Locations on hold (2026-12-17) ---
+  // Christopher: "San Francisco is currently on hold for any private events
+  // until we find a new artist... Tell them we are actively looking." These
+  // two scenarios used to assert SF quotes; they now have to assert the
+  // on-hold reply instead, and that no quote tag is applied - because the
+  // quote tag is what starts the 24/72/120-hour follow-up chase, and chasing
+  // someone we just turned away would be the worst version of this.
+  //
+  // SF's pricing tables are still asserted directly below (#81129's guard),
+  // so taking SF off the quote path here does not weaken that check.
+  {
+    const onHoldScenarios: Array<[string, number]> = [
+      ["Regression: Fundraiser - charity event in San Francisco, should also be event_booking_question -> pending", 12],
+      ["Regression: ticket #81129 - San Francisco Corporate event, 50 employees (should be event_booking_question -> pending, Step 1/2b Corporate, quoting SF's own 55/50/45 table, not the generic 50/45/40 one)", 14],
+    ];
+    for (const [label, ticketId] of onHoldScenarios) {
+      const res = resultsByLabel.get(label);
+      if (!res) throw new Error(`ASSERTION FAILED: scenario "${label}" did not run`);
+      if (res.finalAction !== "private_event_location_on_hold") {
+        throw new Error(
+          `ASSERTION FAILED: a San Francisco Bay private event produced "${res.finalAction}" instead of ` +
+            `private_event_location_on_hold. SF is on the PRIVATE_EVENT_ON_HOLD_LOCATIONS list, so it must not be quoted.`
+        );
+      }
+      const reply = postedComments.find((c) => c.ticketId === ticketId);
+      if (!reply) throw new Error(`ASSERTION FAILED: nothing was posted on the on-hold ticket ${ticketId}.`);
+      if (!reply.isPublic) {
+        throw new Error(`ASSERTION FAILED: the on-hold reply on ${ticketId} was internal. The customer is the one who needs this answer.`);
+      }
+      if (!/on hold/i.test(reply.body) || !/actively looking/i.test(reply.body)) {
+        throw new Error(
+          `ASSERTION FAILED: the on-hold reply on ${ticketId} does not both say the location is on hold and that we are ` +
+            `actively looking - the two things Christopher asked customers to be told.`
+        );
+      }
+      const tags = reply.addTags ?? [];
+      if (!tags.includes("private_event_location_on_hold")) {
+        throw new Error(`ASSERTION FAILED: ticket ${ticketId} is missing private_event_location_on_hold, the tag that makes these findable when the area reopens.`);
+      }
+      if (tags.some((t) => t.startsWith("private_event_quote_sent"))) {
+        throw new Error(
+          `ASSERTION FAILED: ticket ${ticketId} carries ${JSON.stringify(tags.filter((t) => t.startsWith("private_event_quote_sent")))}. ` +
+            `That tag starts the 24/72/120-hour follow-up sequence, which must never run on an event we declined to quote.`
+        );
+      }
+    }
+    // Control: a location that is NOT on hold still quotes normally, so the
+    // hold is scoped to SF and has not broken the quote path for everyone.
+    // A sent quote is finalAction "posted_public_reply" (the quote branch is
+    // the last one in the private-event chain), paired with a quote tag.
+    const stillQuotes = [...resultsByLabel.values()].filter(
+      (r) => r.finalAction === "posted_public_reply" && r.matchedLocation !== "San Francisco Bay Area, CA"
+    );
+    if (stillQuotes.length === 0) {
+      throw new Error(`ASSERTION FAILED: no scenario produced a quote at all - the on-hold branch is catching more than San Francisco.`);
+    }
+    console.log(`\nRegression check passed: San Francisco Bay private events get the on-hold reply with no quote tag, and ${stillQuotes.length} other locations still quote (2026-12-17).`);
   }
 
   // --- Per-location pricing table (2026-10-01) ---
