@@ -131,7 +131,53 @@ locations:
   - slug: sacramento
     display_name: "Sacramento, CA"
     file: sacramento.md
-    match_keywords: ["sacramento", "rocklin", "roseville", "lincoln, ca", "woodland, ca", "walnut creek"]
+    #
+    # EAST-SIDE BAY AREA, added 2026-12-17. Christopher: "Yes she can do
+    # Walnut Creek with a travel fee. Anything on the east side - closer to
+    # Sacramento can still happen with a travel fee." San Francisco Bay is on
+    # hold for private events (PRIVATE_EVENT_ON_HOLD_LOCATIONS), so without
+    # these the whole East Bay would either be turned away or fall through to
+    # needs_location - SF Bay's own keywords are only san francisco / bay area
+    # / sf bay / pacifica / menlo park / scotts valley / redwood city /
+    # san jose, so most of these towns matched nothing at all before.
+    #
+    # Scoped to the I-680, Highway 4, Tri-Valley and I-80 corridors - the ones
+    # genuinely closer to Sacramento. Deliberately NOT included: Oakland,
+    # Berkeley, Richmond, El Cerrito, Hayward and Fremont. They are East Bay
+    # by name but sit on the water, 80+ miles from Sacramento, and are not
+    # what "closer to Sacramento" means. They stay on the SF Bay hold.
+    #
+    # Also deliberately NOT included: Brentwood. There is a Brentwood in
+    # Contra Costa County AND a Brentwood in Los Angeles, both ", CA", and the
+    # matcher cannot tell them apart - routing LA's Brentwood to Sacramento
+    # would be worse than leaving Contra Costa's to a human.
+    #
+    # State-qualified where a bare word would fire elsewhere in our own
+    # territory: Pleasant Hill (MO, near Kansas City), Antioch (TN, near
+    # Chattanooga), Clayton (MO, near Kansas City), Dixon (TN), Martinez (a
+    # common surname), Oakley (a sunglasses brand), Dublin (OH), Danville,
+    # Lafayette, Fairfield, Concord, Vallejo and Tracy (all common names
+    # elsewhere). Both ", ca" and " ca" spellings, matching the Los Angeles
+    # list's convention, because the state normaliser turns "California" into
+    # "ca" but does not insert a comma.
+    match_keywords: [
+      "sacramento", "rocklin", "roseville", "lincoln, ca", "woodland, ca",
+      # Contra Costa - I-680 and Highway 4
+      "walnut creek", "san ramon", "orinda", "moraga",
+      "concord, ca", "concord ca", "pleasant hill, ca", "pleasant hill ca",
+      "martinez, ca", "martinez ca", "clayton, ca", "clayton ca",
+      "antioch, ca", "antioch ca", "pittsburg, ca", "pittsburg ca",
+      "oakley, ca", "oakley ca", "danville, ca", "danville ca",
+      "lafayette, ca", "lafayette ca",
+      # Tri-Valley
+      "pleasanton", "livermore", "castro valley", "dublin, ca", "dublin ca",
+      # Solano, on I-80 toward Sacramento
+      "vacaville", "benicia", "suisun city",
+      "fairfield, ca", "fairfield ca", "vallejo, ca", "vallejo ca",
+      "dixon, ca", "dixon ca",
+      # San Joaquin edge
+      "tracy, ca", "tracy ca"
+    ]
 
   # North County San Diego added 2026-09-24 after ticket #81313 (Palomar
   # College, dropdown choice "Vista, CA", campus in San Marcos) came in

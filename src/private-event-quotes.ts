@@ -854,14 +854,34 @@ const CERTAIN_TRAVEL_FEE_AREAS: ReadonlyArray<{
 }> = [
   {
     // Christopher, 2026-12-07 (ticket #83245): "For now let's give it to
-    // Sacramento just highlight a travel fee will be needed." Walnut Creek is
-    // Contra Costa County, roughly 60 miles from Sacramento, so it is covered
-    // by artist territory rather than proximity - see the note on Sacramento's
-    // match_keywords in config/locations.yaml.
-    keywords: ["walnut creek"],
+    // Sacramento just highlight a travel fee will be needed", and 2026-12-17:
+    // "Anything on the east side - closer to Sacramento can still happen with
+    // a travel fee." These are the east-side Bay Area towns Sacramento's
+    // artist covers while San Francisco Bay is on hold. The list mirrors the
+    // east-side block of Sacramento's match_keywords in
+    // config/locations.yaml, which explains why each town is state-qualified
+    // and why Oakland, Berkeley, Richmond, El Cerrito, Hayward, Fremont and
+    // Brentwood are left out. KEEP THE TWO LISTS IN STEP: a town routed to
+    // Sacramento without being here would quote with the soft "may apply"
+    // line instead.
+    //
+    // The sentence names no town, so it reads correctly for all of them.
+    keywords: [
+      "walnut creek", "san ramon", "orinda", "moraga",
+      "concord, ca", "concord ca", "pleasant hill, ca", "pleasant hill ca",
+      "martinez, ca", "martinez ca", "clayton, ca", "clayton ca",
+      "antioch, ca", "antioch ca", "pittsburg, ca", "pittsburg ca",
+      "oakley, ca", "oakley ca", "danville, ca", "danville ca",
+      "lafayette, ca", "lafayette ca",
+      "pleasanton", "livermore", "castro valley", "dublin, ca", "dublin ca",
+      "vacaville", "benicia", "suisun city",
+      "fairfield, ca", "fairfield ca", "vallejo, ca", "vallejo ca",
+      "dixon, ca", "dixon ca",
+      "tracy, ca", "tracy ca",
+    ],
     locationKey: "sacramento",
     line:
-      `Please note: Walnut Creek is outside our Sacramento artist's local area, so a travel fee will be required for your event — we'll confirm the exact amount before your date is locked in.`,
+      `Please note: your location is outside our Sacramento artist's local area, so a travel fee will be required for your event — we'll confirm the exact amount before your date is locked in.`,
   },
 ];
 

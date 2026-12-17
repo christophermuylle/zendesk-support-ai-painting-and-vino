@@ -20,7 +20,7 @@ import { processTicket } from "../src/pipeline.js";
 import { ORDER_CONFIRMATION_FIELD_ID } from "../src/config.js";
 import type { ActionType, DraftResult, RuleDecision, TicketContext, ZendeskComment, PrivateEventCategory } from "../src/types.js";
 import { extractFormContactName, firstNameFromFullName, looksMachineDerivedName } from "../src/util.js";
-import { getLocationInfo, minimumGroupSizeFor, classifyPrivateEvent, mentionsNonprofitStatus, type PrivateEventLocationKey } from "../src/private-event-quotes.js";
+import { getLocationInfo, minimumGroupSizeFor, classifyPrivateEvent, mentionsNonprofitStatus, travelFeeLineFor, type PrivateEventLocationKey } from "../src/private-event-quotes.js";
 
 const CONFIG_DIR = path.resolve(process.cwd(), "config");
 const sharedKnowledgeBase = fs.readFileSync(path.join(CONFIG_DIR, "knowledge-base", "shared.md"), "utf-8");
@@ -1799,6 +1799,70 @@ async function main() {
       throw new Error(`ASSERTION FAILED: no scenario produced a quote at all - the on-hold branch is catching more than San Francisco.`);
     }
     console.log(`\nRegression check passed: San Francisco Bay private events get the on-hold reply with no quote tag, and ${stillQuotes.length} other locations still quote (2026-12-17).`);
+  }
+
+  // --- East-side Bay Area routes to Sacramento (2026-12-17) ---
+  // Christopher: "Anything on the east side - closer to Sacramento can still
+  // happen with a travel fee." With San Francisco Bay on hold, these towns
+  // must reach Sacramento AND carry the certain-travel-fee line, not the soft
+  // "may apply" one - the two lists that make that happen live in different
+  // files (locations.yaml and CERTAIN_TRAVEL_FEE_AREAS) and this is what
+  // catches them drifting apart.
+  {
+    const mkCtx = (body: string) => ({
+      ticket: { subject: "New Private Event Inquiry", description: body, requester_id: CUSTOMER_ID },
+      comments: [makeComment(body, CUSTOMER_ID)],
+      requester: { id: CUSTOMER_ID, name: "Test Person", email: "test@example.com" },
+    }) as unknown as TicketContext;
+
+    // The module-level resolver this file already builds from the same yaml.
+    const eastResolver = locations;
+    const eastSide = [
+      "Walnut Creek, CA", "Concord, CA", "Pleasant Hill, CA", "Martinez, CA", "Clayton, CA",
+      "Antioch, CA", "Pittsburg, CA", "Oakley, CA", "Danville, CA", "San Ramon",
+      "Lafayette, CA", "Orinda", "Moraga", "Pleasanton", "Livermore", "Dublin, CA",
+      "Castro Valley", "Vacaville", "Benicia", "Suisun City", "Fairfield, CA",
+      "Vallejo, CA", "Dixon, CA", "Tracy, CA",
+    ];
+    for (const town of eastSide) {
+      const ctx = mkCtx(`Private event in ${town} for 20 guests.`);
+      const match = eastResolver.resolve(ctx);
+      if (match?.slug !== "sacramento") {
+        throw new Error(
+          `ASSERTION FAILED: ${town} resolved to ${match?.slug ?? "nothing"} instead of sacramento. ` +
+            `San Francisco Bay is on hold, so an east-side town that misses Sacramento is either turned away or sent to a human.`
+        );
+      }
+      const line = travelFeeLineFor("sacramento", ctx);
+      if (!/will be required/.test(line)) {
+        throw new Error(
+          `ASSERTION FAILED: ${town} routes to Sacramento but got the soft travel-fee line ("may apply"). ` +
+            `Add it to CERTAIN_TRAVEL_FEE_AREAS in private-event-quotes.ts - it is a separate list from locations.yaml.`
+        );
+      }
+    }
+
+    // The west/water side of the East Bay stays on the SF Bay hold, and so
+    // does the peninsula and South Bay.
+    for (const town of ["San Francisco", "San Jose", "Redwood City", "Menlo Park"]) {
+      const match = eastResolver.resolve(mkCtx(`Private event in ${town} for 20 guests.`));
+      if (match?.slug !== "san-francisco-bay") {
+        throw new Error(`ASSERTION FAILED: ${town} resolved to ${match?.slug ?? "nothing"} instead of san-francisco-bay.`);
+      }
+    }
+
+    // The state-qualified keywords exist so our OWN other markets are not
+    // hijacked: Pleasant Hill MO and Clayton MO are Kansas City suburbs,
+    // Antioch TN is a Chattanooga one.
+    for (const town of ["Pleasant Hill, MO", "Clayton, MO", "Antioch, TN"]) {
+      const match = eastResolver.resolve(mkCtx(`Private event in ${town} for 20 guests.`));
+      if (match?.slug === "sacramento") {
+        throw new Error(
+          `ASSERTION FAILED: ${town} resolved to sacramento. That is a different state - the keyword needs its ", ca" qualifier.`
+        );
+      }
+    }
+    console.log(`\nRegression check passed: all ${eastSide.length} east-side Bay Area towns quote from Sacramento with a certain travel fee, the peninsula and South Bay stay on the SF hold, and out-of-state namesakes are not hijacked (2026-12-17).`);
   }
 
   // --- Per-location pricing table (2026-10-01) ---

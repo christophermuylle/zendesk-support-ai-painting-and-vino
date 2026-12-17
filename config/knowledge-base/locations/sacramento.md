@@ -18,9 +18,27 @@ Cross Roads Pizza and Pub (Rocklin), Brick & Barrel Kitchen & Bar
 Texas BBQ (Roseville).
 
 ## Service area
-Sacramento proper plus Rocklin, Roseville, Lincoln, Woodland - and
-**Walnut Creek**, which Christopher assigned to this market on 2026-12-07
-(ticket #83245). Walnut Creek is physically East Bay / Contra Costa
+Sacramento proper plus Rocklin, Roseville, Lincoln, Woodland - and the
+**east-side Bay Area**, which Christopher assigned to this market
+(Walnut Creek on 2026-12-07, ticket #83245; the rest on 2026-12-17: "Anything
+on the east side - closer to Sacramento can still happen with a travel fee").
+San Francisco Bay is on hold for private events while a new artist is found,
+so these towns are quoted from here instead of being turned away:
+
+- **Contra Costa:** Walnut Creek, Concord, Pleasant Hill, Martinez, Clayton,
+  Antioch, Pittsburg, Oakley, Danville, San Ramon, Lafayette, Orinda, Moraga
+- **Tri-Valley:** Pleasanton, Livermore, Dublin, Castro Valley
+- **Solano (I-80 toward Sacramento):** Vacaville, Benicia, Suisun City,
+  Fairfield, Vallejo, Dixon
+- **San Joaquin edge:** Tracy
+
+NOT covered from here, and still on the San Francisco Bay hold: Oakland,
+Berkeley, Richmond, El Cerrito, Hayward, Fremont - East Bay by name but on
+the water and 80+ miles out. Brentwood is left to a human either way, because
+Contra Costa's Brentwood and Los Angeles's Brentwood are both ", CA" and the
+matcher cannot tell them apart.
+
+Walnut Creek specifically was the first of these (ticket #83245). Walnut Creek is physically East Bay / Contra Costa
 County, so it is covered from here by artist territory rather than by
 geography: quote it on Sacramento's rates and Sacramento's 10-guest
 minimum, not San Francisco Bay's.
